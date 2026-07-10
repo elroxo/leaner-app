@@ -1,0 +1,1751 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaner Dashboard Prototype</title>
+  <style>
+    :root {
+      --electric: #00FB00;
+      --indigo: #3F3B57;
+      --sky: #9FB8C5;
+      --mint: #88EDB8;
+      --mint-dark: #3F6F5B;
+      --green: #B8F694;
+      --cream: #FDFBE2;
+      --paper: #ffffff;
+      --blush: #C6C1E2;
+      --rose: #3F3B57;
+      --berry: #3F3B57;
+      --peach: #F9F871;
+      --sage: #C6DDD7;
+      --mauve: #C6C1E2;
+      --line: rgba(63, 59, 87, .13);
+      --charcoal: #2E2B3F;
+      --muted: #686579;
+      --accent: #00FB00;
+      --gold: #F9F871;
+      --blue: #9FB8C5;
+      --shadow: 0 22px 54px rgba(63, 59, 87, .13);
+      --soft-shadow: 0 10px 28px rgba(63, 59, 87, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--charcoal);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(136, 237, 184, .38), transparent 24rem),
+        radial-gradient(circle at 95% 18%, rgba(198, 193, 226, .32), transparent 20rem),
+        radial-gradient(circle at 28% 92%, rgba(249, 248, 113, .18), transparent 22rem),
+        linear-gradient(180deg, #FDFBE2 0%, #DFF9F6 48%, #F1EEF4 100%);
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 14px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      padding: 8px 0;
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--electric), var(--mint));
+      color: white;
+      box-shadow: 0 10px 24px rgba(0, 251, 0, .18);
+    }
+
+    .admin-link {
+      background: rgba(253, 251, 226, .72);
+      border: 0;
+      color: var(--indigo);
+      border-radius: 999px;
+      padding: 10px 13px;
+      font-weight: 700;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: rise .28s ease; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      padding: 18px 2px 12px;
+    }
+
+    .eyebrow {
+      color: var(--mint-dark);
+      font-weight: 800;
+      letter-spacing: 0;
+      margin: 0 0 6px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      font-size: clamp(2.05rem, 9vw, 4.2rem);
+      line-height: 1.02;
+      margin-bottom: 10px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: clamp(1.22rem, 5vw, 2rem);
+      margin-bottom: 14px;
+      letter-spacing: 0;
+    }
+    h3 { font-size: 1rem; margin-bottom: 7px; }
+    p { color: var(--muted); line-height: 1.5; }
+
+    .subhead {
+      max-width: 680px;
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .snapshot {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card, .tile {
+      background: rgba(255, 252, 246, .72);
+      border: 0;
+      border-radius: 18px;
+      box-shadow: none;
+    }
+
+    .panel {
+      padding: 12px 0 24px;
+      margin-bottom: 8px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .card { padding: 16px; }
+    .tile { padding: 15px; }
+
+    .progress-hero-card {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(0, 251, 0, .18), transparent 17rem),
+        radial-gradient(circle at 4% 100%, rgba(198, 193, 226, .38), transparent 18rem),
+        linear-gradient(140deg, rgba(253, 251, 226, .92), rgba(223, 249, 246, .9));
+      border: 0;
+      border-radius: 28px;
+      box-shadow: 0 22px 52px rgba(103, 67, 52, .11);
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-ring {
+      width: 118px;
+      aspect-ratio: 1;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle, #fff 0 58%, transparent 59%),
+        conic-gradient(var(--electric) 0 42%, rgba(63,59,87,.12) 42% 100%);
+      box-shadow: 0 10px 26px rgba(0,251,0,.13);
+      flex: 0 0 auto;
+    }
+
+    .ring-value {
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      font-weight: 950;
+      color: var(--berry);
+    }
+
+    .ring-value strong { font-size: 1.8rem; }
+    .ring-value span { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 4px 0;
+      min-width: 0;
+    }
+
+    .next-step {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--indigo), #5b5477);
+      color: white;
+      border-radius: 22px;
+      padding: 14px;
+    }
+
+    .next-step p,
+    .next-step .metric-label { color: rgba(255,255,255,.72); }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 { margin: 0; }
+    .section-heading p { margin: 4px 0 0; }
+
+    .wins-callout {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quick-tools {
+      display: grid;
+      gap: 2px;
+    }
+
+    .tool-tile {
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      color: var(--charcoal);
+      background: transparent;
+      border-radius: 0;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(63, 59, 87, .08);
+    }
+
+    .tool-tile:last-child { border-bottom: 0; }
+
+    .tool-tile .icon-badge {
+      width: 44px;
+      height: 44px;
+      background: rgba(198, 221, 215, .74);
+    }
+
+    .tool-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(198, 221, 215, .74);
+      color: var(--indigo);
+      font-weight: 950;
+    }
+
+    .tool-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tool-arrow {
+      color: var(--muted);
+      font-weight: 900;
+      padding-right: 2px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.22rem;
+      font-weight: 900;
+    }
+
+    .primary, .secondary, .ghost, .danger {
+      min-height: 48px;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 850;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--indigo), #5b5477);
+      color: white;
+      box-shadow: 0 14px 26px rgba(63,59,87,.18);
+    }
+
+    .secondary {
+      background: var(--electric);
+      color: var(--indigo);
+    }
+
+    .ghost {
+      background: rgba(253, 251, 226, .72);
+      color: var(--berry);
+      border: 0;
+    }
+
+    .danger {
+      background: #fce4df;
+      color: #9d3d47;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .wins-board {
+      position: relative;
+      overflow: hidden;
+      min-height: 590px;
+      border-radius: 28px;
+      border: 0;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(136, 237, 184, .18), transparent 15rem),
+        radial-gradient(circle at 88% 12%, rgba(198, 193, 226, .24), transparent 16rem),
+        linear-gradient(145deg, rgba(253, 251, 226, .86), rgba(223, 249, 246, .84));
+      touch-action: none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.54), 0 18px 45px rgba(63,59,87,.08);
+    }
+
+    .wins-board.preview { min-height: 310px; }
+
+    .bubble {
+      position: absolute;
+      width: var(--size, 132px);
+      height: var(--size, 132px);
+      left: min(var(--x, 20px), calc(100% - var(--size, 132px) - 8px));
+      top: var(--y, 20px);
+      border-radius: 999px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: var(--indigo);
+      background: var(--bubble-bg, #fff);
+      border: 0;
+      box-shadow: 0 16px 32px rgba(63, 59, 87, .13);
+      user-select: none;
+      touch-action: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+      animation: floaty var(--float-speed, 7s) ease-in-out infinite;
+    }
+
+    .bubble.hidden-post { display: none; }
+    .bubble:hover { transform: scale(1.04); box-shadow: 0 18px 42px rgba(26, 76, 65, .22); z-index: 5; }
+    .bubble.dragging { animation: none; opacity: .93; z-index: 10; }
+    @keyframes floaty {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -9px; }
+    }
+
+    .bubble-title {
+      font-weight: 950;
+      line-height: 1.12;
+      margin-bottom: 8px;
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: none;
+      max-width: 92%;
+      text-wrap: balance;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .42);
+    }
+
+    .bubble-meta {
+      font-size: .76rem;
+      color: rgba(63, 59, 87, .78);
+      font-weight: 800;
+      line-height: 1.18;
+      max-width: 92%;
+    }
+
+    .bubble-cheer {
+      margin-top: 8px;
+      color: var(--indigo);
+      font-weight: 900;
+      font-size: .86rem;
+      background: rgba(253, 251, 226, .62);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      margin-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 10px 13px;
+      background: rgba(255, 248, 239, .72);
+      border: 0;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .chip.active {
+      color: var(--indigo);
+      background: var(--electric);
+      border-color: transparent;
+    }
+
+    .support-grid, .meal-grid, .admin-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .meal-art {
+      height: 92px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--sky), var(--sage));
+      display: flex;
+      align-items: end;
+      padding: 10px;
+      color: var(--charcoal);
+      font-weight: 900;
+    }
+
+    .progress-wrap {
+      height: 170px;
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      padding: 14px;
+      background: linear-gradient(180deg, rgba(253,251,226,.78), rgba(223,249,246,.74));
+      border: 0;
+      border-radius: 22px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, var(--electric), var(--green));
+      min-height: 28px;
+      position: relative;
+    }
+
+    .bar span {
+      position: absolute;
+      left: 50%;
+      bottom: -28px;
+      transform: translateX(-50%);
+      font-size: .72rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(198,193,226,.44);
+      color: var(--indigo);
+      font-weight: 850;
+      border: 0;
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      font-weight: 850;
+      color: var(--charcoal);
+      display: grid;
+      gap: 7px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid rgba(121,91,79,.16);
+      background: rgba(255, 252, 246, .82);
+      border-radius: 16px;
+      padding: 12px;
+      color: var(--charcoal);
+      min-height: 50px;
+    }
+
+    textarea { min-height: 104px; resize: vertical; }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: rgba(255, 252, 246, .82);
+      border-radius: 16px;
+      padding: 12px;
+      font-weight: 800;
+    }
+
+    .choice input, .checkline input { width: auto; min-height: 0; }
+    .checkline {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .notice {
+      border-left: 0;
+      background: rgba(198, 221, 215, .44);
+      border-radius: 18px;
+      padding: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: end center;
+      background: rgba(20, 31, 28, .42);
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal.open { display: grid; }
+
+    .modal-card {
+      width: min(560px, 100%);
+      background: #fffcf7;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 24px 65px rgba(0,0,0,.22);
+      max-height: 86vh;
+      overflow: auto;
+    }
+
+    .admin-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .admin-record {
+      background: rgba(255, 252, 246, .76);
+      border: 0;
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-meta {
+      color: var(--muted);
+      font-weight: 750;
+      font-size: .9rem;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      padding: 6px 9px;
+      background: rgba(198,221,215,.74);
+      color: var(--mint-dark);
+      font-size: .78rem;
+      font-weight: 850;
+    }
+
+    .status-pill.warn {
+      background: rgba(249,248,113,.38);
+      color: var(--indigo);
+    }
+
+    .status-pill.danger {
+      background: rgba(198,193,226,.46);
+      color: var(--indigo);
+    }
+
+    .momentum-card {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(0, 251, 0, .2), transparent 14rem),
+        linear-gradient(135deg, rgba(63, 59, 87, .98), rgba(73, 83, 102, .94));
+      color: white;
+      border-radius: 28px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      box-shadow: 0 22px 52px rgba(63, 59, 87, .15);
+      margin-bottom: 16px;
+    }
+
+    .momentum-card p,
+    .momentum-card .metric-label { color: rgba(255,255,255,.72); }
+
+    .points-number {
+      font-size: clamp(2.6rem, 16vw, 5rem);
+      line-height: .9;
+      font-weight: 950;
+      color: var(--electric);
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: var(--progress, 0%);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--electric), var(--green));
+    }
+
+    .earn-list, .reward-list, .activity-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .momentum-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(63, 59, 87, .08);
+    }
+
+    .momentum-row:last-child { border-bottom: 0; }
+
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(198, 221, 215, .7);
+      color: var(--indigo);
+      flex: 0 0 auto;
+    }
+
+    .icon-badge svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .points-pill {
+      border-radius: 999px;
+      background: rgba(0, 251, 0, .16);
+      color: var(--indigo);
+      padding: 7px 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .reward-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(63, 59, 87, .08);
+    }
+
+    .reward-row:last-child { border-bottom: 0; }
+
+    .reward-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .featured-perk {
+      background:
+        radial-gradient(circle at top right, rgba(249, 248, 113, .32), transparent 13rem),
+        linear-gradient(135deg, rgba(253, 251, 226, .9), rgba(223, 249, 246, .78));
+      border-radius: 24px;
+      padding: 16px;
+    }
+
+    .modal-image {
+      height: 170px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #9FB8C5, #DFF9F6);
+      margin-bottom: 14px;
+      display: grid;
+      place-items: center;
+      color: var(--berry);
+      font-weight: 900;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .table th, .table td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .table th {
+      font-size: .78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(680px, calc(100% - 18px));
+      background: rgba(253, 251, 226, .9);
+      backdrop-filter: blur(18px);
+      border: 0;
+      box-shadow: 0 18px 42px rgba(63,59,87,.14);
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      min-height: 62px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: .7rem;
+      font-weight: 850;
+    }
+
+    .nav-btn span:first-child { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--electric); }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      border: 0;
+      border-radius: 20px;
+      background: rgba(223,249,246,.5);
+    }
+
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 16px;
+    }
+
+    .admin-menu {
+      align-self: start;
+      display: grid;
+      gap: 8px;
+    }
+
+    .admin-menu button {
+      text-align: left;
+      border-radius: 8px;
+      padding: 12px;
+      background: rgba(253,251,226,.72);
+      color: var(--muted);
+      font-weight: 850;
+      border: 0;
+    }
+
+    .admin-menu button.active {
+      color: var(--indigo);
+      background: var(--electric);
+      border-color: transparent;
+    }
+
+    @media (min-width: 760px) {
+      .snapshot { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .progress-hero-card { grid-template-columns: 1.2fr .8fr; align-items: center; }
+      .modal { place-items: center; }
+      .app { padding-top: 28px; }
+    }
+
+    @media (max-width: 759px) {
+      .brand { font-size: .94rem; }
+      .admin-link { padding: 9px 11px; font-size: .82rem; }
+      .hero { padding-top: 10px; }
+      .panel { padding: 14px; margin-bottom: 14px; }
+      .progress-topline { align-items: flex-start; }
+      .progress-ring { width: 104px; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .next-step { display: grid; }
+      .button-row { display: grid; grid-template-columns: 1fr; width: 100%; }
+      .button-row .button-row { grid-template-columns: 1fr; }
+      .button-row button, .primary, .secondary, .ghost, .danger { width: 100%; }
+      .choice-row { grid-template-columns: 1fr; }
+      .section-heading { display: grid; align-items: start; }
+      .quick-tools { grid-template-columns: 1fr; }
+      .support-grid, .meal-grid, .admin-grid { grid-template-columns: 1fr; }
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-menu {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .admin-menu::-webkit-scrollbar { display: none; }
+      .admin-menu button { min-width: max-content; }
+      .table { display: block; overflow-x: auto; }
+      .wins-board { min-height: 560px; }
+      .wins-board.preview { min-height: 330px; }
+      .bubble { width: calc(var(--size, 124px) * .9); height: calc(var(--size, 124px) * .9); padding: 13px; }
+      .bubble-title { font-size: .95rem; }
+      .bubble-meta { font-size: .72rem; }
+      .bubble-cheer { font-size: .78rem; padding: 3px 7px; }
+      .modal { padding: 10px; }
+      .modal-card { border-radius: 14px 14px 8px 8px; padding: 16px; max-height: 88vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">L</div><div>Leaner Dashboard</div></div>
+      <button class="admin-link" data-route="admin">Admin mock</button>
+    </header>
+
+    <main id="screens"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Patient navigation">
+    <button class="nav-btn active" data-route="home"><span>H</span><span>Home</span></button>
+    <button class="nav-btn" data-route="wins"><span>W</span><span>Wins</span></button>
+    <button class="nav-btn" data-route="momentum"><span>+</span><span>Points</span></button>
+    <button class="nav-btn" data-route="progress"><span>P</span><span>Progress</span></button>
+    <button class="nav-btn" data-route="meals"><span>M</span><span>Meals</span></button>
+    <button class="nav-btn" data-route="support"><span>?</span><span>Support</span></button>
+  </nav>
+
+  <div class="modal" id="winModal" role="dialog" aria-modal="true" aria-label="Win details"></div>
+
+  <script>
+    const categories = ["All", "Pounds Lost", "Non-Scale Victory", "Protein Win", "Water Win", "Movement", "Meal Hack", "First Month", "Motivation", "Maintenance", "Getting Started"];
+
+    const patient = {
+      id: "p1",
+      firstName: "Sarah",
+      currentWeek: 4,
+      currentDose: "0.6 ml",
+      nextVisitDate: "Thursday",
+      startingWeight: 214,
+      currentWeight: 207,
+      totalLost: 7,
+      weeklyFocus: "Protein before coffee",
+      checkInStreak: 4,
+      pointsBalance: 180,
+      currentStreakWeeks: 4,
+      lastCheckInDate: "2026-06-10"
+    };
+
+    const seedWins = [
+      { id: "w1", headline: "Down 10 lbs!", details: "I kept showing up for appointments and hit my water goal most days.", category: "Pounds Lost", displayName: "Anonymous", isAnonymous: true, weekNumber: 6, imageUrl: "", cheers: 28, isFeatured: true, isHidden: false, isFlagged: false, createdAt: "2026-06-01" },
+      { id: "w2", headline: "Protein coffee hack", details: "Cold brew plus a protein shake has made mornings so much easier.", category: "Protein Win", displayName: "Mia", isAnonymous: false, weekNumber: 3, imageUrl: "", cheers: 14, isFeatured: false, isHidden: false, isFlagged: false, createdAt: "2026-06-03" },
+      { id: "w3", headline: "Back in my jeans", details: "A non-scale victory that made my whole week.", category: "Non-Scale Victory", displayName: "Anonymous", isAnonymous: true, weekNumber: 8, imageUrl: "", cheers: 35, isFeatured: true, isHidden: false, isFlagged: false, createdAt: "2026-06-04" },
+      { id: "w4", headline: "No soda this week", details: "Swapped soda for sparkling water and lemon.", category: "Water Win", displayName: "Jenna", isAnonymous: false, weekNumber: 2, imageUrl: "", cheers: 19, isFeatured: false, isHidden: false, isFlagged: false, createdAt: "2026-06-05" },
+      { id: "w5", headline: "Walked 4 days", details: "Short walks after dinner helped my energy.", category: "Movement", displayName: "Anonymous", isAnonymous: true, weekNumber: 5, imageUrl: "", cheers: 21, isFeatured: false, isHidden: false, isFlagged: false, createdAt: "2026-06-06" },
+      { id: "w6", headline: "First month complete", details: "Feeling more confident and less overwhelmed.", category: "First Month", displayName: "Tara", isAnonymous: false, weekNumber: 4, imageUrl: "", cheers: 31, isFeatured: false, isHidden: false, isFlagged: false, createdAt: "2026-06-07" },
+      { id: "w7", headline: "My easy lunch idea", details: "Turkey roll-ups, berries, and cottage cheese worked when my appetite was small.", category: "Meal Hack", displayName: "Anonymous", isAnonymous: true, weekNumber: 7, imageUrl: "", cheers: 17, isFeatured: false, isHidden: false, isFlagged: true, createdAt: "2026-06-08" },
+      { id: "w8", headline: "Stayed consistent", details: "Not perfect, just consistent. That feels new for me.", category: "Motivation", displayName: "Leah", isAnonymous: false, weekNumber: 9, imageUrl: "", cheers: 24, isFeatured: false, isHidden: false, isFlagged: false, createdAt: "2026-06-09" }
+    ];
+
+    const meals = [
+      ["Egg bites and berries", "Easy Breakfast", "Make-ahead egg bites with fruit for small appetite mornings.", "24g"],
+      ["Greek yogurt crunch", "High-Protein Snacks", "Greek yogurt, cinnamon, and a few walnuts.", "20g"],
+      ["Soup and turkey roll-ups", "Small Appetite Meals", "Warm broth soup with simple turkey and cheese roll-ups.", "26g"],
+      ["Sheet pan taco bowls", "Family Dinners", "Lean taco meat, peppers, lettuce, avocado, and salsa.", "32g"],
+      ["Protein pudding cup", "Sweet Craving Ideas", "A chilled sweet option with a protein base.", "18g"],
+      ["Drive-thru better choice", "Fast Food Better Choices", "Grilled sandwich or bowl, skip sugary drinks, add water.", "28g"],
+      ["Rotisserie chicken kit", "Grocery Finds", "Rotisserie chicken, salad kit, and cottage cheese.", "35g"]
+    ];
+
+    const coachTips = [
+      { id: "t1", title: "Protein first", body: "Start the day with protein before coffee when you can.", category: "Nutrition", weekNumber: 4 },
+      { id: "t2", title: "Small meals count", body: "Smaller, steady meals can feel better than forcing large portions.", category: "Support", weekNumber: 4 },
+      { id: "t3", title: "Call with concerns", body: "Contact Leaner for symptoms, dose questions, or anything that feels concerning.", category: "Clinic", weekNumber: 4 }
+    ];
+
+    const checkIns = [
+      { id: "c1", patientId: "p1", date: "2026-06-03", weight: 208, hungerLevel: 3, energyLevel: 4, sideEffects: "No", weeklyWin: "Packed protein snacks", needsClinicFollowup: false },
+      { id: "c2", patientId: "p1", date: "2026-06-10", weight: 207, hungerLevel: 2, energyLevel: 4, sideEffects: "No", weeklyWin: "Hit water goal", needsClinicFollowup: false }
+    ];
+
+    const seedPointEvents = [
+      { id: "pe1", patientId: "p1", type: "weekly_check_in", points: 25, createdAt: "2026-06-03", description: "Weekly check-in completed" },
+      { id: "pe2", patientId: "p1", type: "progress_update", points: 10, createdAt: "2026-06-03", description: "Progress update logged" },
+      { id: "pe3", patientId: "p1", type: "private_win", points: 15, createdAt: "2026-06-04", description: "Private win logged" },
+      { id: "pe4", patientId: "p1", type: "celebrate_win", points: 3, createdAt: "2026-06-04", description: "Celebrated a community win" },
+      { id: "pe5", patientId: "p1", type: "streak_bonus_4_week", points: 50, createdAt: "2026-06-05", description: "4-week consistency bonus" }
+    ];
+
+    const rewards = [
+      { id: "r1", title: "Small Perk", description: "A small Leaner thank-you staff can apply manually.", pointsCost: 100, tier: "Tier 1", icon: "gift", isFeatured: false, isActive: true },
+      { id: "r2", title: "Leaner Credit", description: "Request a Leaner credit to be reviewed by the clinic team.", pointsCost: 250, tier: "Tier 2", icon: "star", isFeatured: false, isActive: true },
+      { id: "r3", title: "Bigger Perk", description: "A larger clinic-applied perk for steady engagement.", pointsCost: 500, tier: "Tier 3", icon: "spark", isFeatured: false, isActive: true },
+      { id: "r4", title: "Major Momentum Reward", description: "A major Momentum reward handled manually by Leaner staff.", pointsCost: 1000, tier: "Tier 4", icon: "flame", isFeatured: false, isActive: true }
+    ];
+
+    const featuredPerk = {
+      id: "featured-monthly",
+      title: "This Month's Featured Perk",
+      description: "Use your Momentum Points toward this month's Leaner special. Staff will review and apply it manually.",
+      pointsCost: 250,
+      tier: "Featured",
+      icon: "spark",
+      isFeatured: true,
+      isActive: true
+    };
+
+    const state = {
+      route: "home",
+      adminTab: "dashboard",
+      filter: "All",
+      wins: load("leanerWins", seedWins),
+      meals: load("leanerMeals", meals),
+      tips: load("leanerTips", coachTips),
+      checkIns: load("leanerCheckIns", checkIns),
+      pointsBalance: load("leanerPointsBalance", patient.pointsBalance),
+      pointEvents: load("leanerPointEvents", seedPointEvents),
+      rewards: load("leanerRewards", rewards),
+      featuredPerk: load("leanerFeaturedPerk", featuredPerk),
+      redemptions: load("leanerRedemptions", []),
+      suggestedWin: null
+    };
+
+    function load(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+      catch { return fallback; }
+    }
+
+    function save() {
+      localStorage.setItem("leanerWins", JSON.stringify(state.wins));
+      localStorage.setItem("leanerMeals", JSON.stringify(state.meals));
+      localStorage.setItem("leanerTips", JSON.stringify(state.tips));
+      localStorage.setItem("leanerCheckIns", JSON.stringify(state.checkIns));
+      localStorage.setItem("leanerPointsBalance", JSON.stringify(state.pointsBalance));
+      localStorage.setItem("leanerPointEvents", JSON.stringify(state.pointEvents));
+      localStorage.setItem("leanerRewards", JSON.stringify(state.rewards));
+      localStorage.setItem("leanerFeaturedPerk", JSON.stringify(state.featuredPerk));
+      localStorage.setItem("leanerRedemptions", JSON.stringify(state.redemptions));
+    }
+
+    function visibleWins() {
+      return state.wins.filter(w => !w.isHidden && (state.filter === "All" || w.category === state.filter));
+    }
+
+    function weekKey(dateValue = new Date()) {
+      const date = new Date(dateValue);
+      const first = new Date(date.getFullYear(), 0, 1);
+      const dayMs = 86400000;
+      return `${date.getFullYear()}-W${Math.ceil((((date - first) / dayMs) + first.getDay() + 1) / 7)}`;
+    }
+
+    function eventWeek(event) {
+      return weekKey(event.createdAt || new Date());
+    }
+
+    function weeklyPoints(type) {
+      const currentWeek = weekKey();
+      return state.pointEvents
+        .filter(event => event.type === type && event.points > 0 && eventWeek(event) === currentWeek)
+        .reduce((sum, event) => sum + event.points, 0);
+    }
+
+    function hasEvent(type) {
+      const currentWeek = weekKey();
+      return state.pointEvents.some(event => event.type === type && eventWeek(event) === currentWeek);
+    }
+
+    function awardPoints(type, points, description, options = {}) {
+      if (options.onceWeekly && hasEvent(type)) return false;
+      if (options.weeklyCap && weeklyPoints(type) >= options.weeklyCap) return false;
+      const awarded = options.weeklyCap ? Math.min(points, options.weeklyCap - weeklyPoints(type)) : points;
+      if (awarded <= 0) return false;
+      state.pointsBalance += awarded;
+      state.pointEvents.unshift({
+        id: crypto.randomUUID(),
+        patientId: patient.id,
+        type,
+        points: awarded,
+        createdAt: new Date().toISOString().slice(0, 10),
+        description
+      });
+      save();
+      return true;
+    }
+
+    function requestReward(reward) {
+      const existing = state.redemptions.find(item => item.rewardId === reward.id && item.status !== "Redeemed");
+      if (existing || state.pointsBalance < reward.pointsCost) return false;
+      state.pointsBalance -= reward.pointsCost;
+      state.redemptions.unshift({
+        id: crypto.randomUUID(),
+        patientId: patient.id,
+        rewardId: reward.id,
+        rewardTitle: reward.title,
+        pointsCost: reward.pointsCost,
+        status: "Requested",
+        requestedAt: new Date().toISOString().slice(0, 10),
+        redeemedAt: ""
+      });
+      state.pointEvents.unshift({
+        id: crypto.randomUUID(),
+        patientId: patient.id,
+        type: "reward_redemption",
+        points: -reward.pointsCost,
+        createdAt: new Date().toISOString().slice(0, 10),
+        description: `Reward requested: ${reward.title}`
+      });
+      save();
+      return true;
+    }
+
+    function redemptionFor(rewardId) {
+      return state.redemptions.find(item => item.rewardId === rewardId);
+    }
+
+    function nextReward() {
+      return state.rewards.find(reward => reward.isActive && reward.pointsCost > state.pointsBalance) || state.rewards[state.rewards.length - 1];
+    }
+
+    function rewardStatus(reward) {
+      const redemption = redemptionFor(reward.id);
+      if (redemption) return redemption.status;
+      return state.pointsBalance >= reward.pointsCost ? "Available" : "Locked";
+    }
+
+    function routeTo(route) {
+      state.route = route;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function metric(label, value) {
+      return `<div class="card"><div class="metric-label">${label}</div><div class="metric-value">${value}</div></div>`;
+    }
+
+    function miniStat(label, value) {
+      return `<div class="mini-stat"><div class="metric-label">${label}</div><div class="metric-value">${value}</div></div>`;
+    }
+
+    function icon(name) {
+      const paths = {
+        spark: '<path d="M12 3l1.7 5.1L19 10l-5.3 1.9L12 17l-1.7-5.1L5 10l5.3-1.9L12 3z"></path>',
+        calendar: '<path d="M7 3v4M17 3v4M4 8h16M5 5h14v15H5z"></path><path d="M9 14l2 2 4-5"></path>',
+        trend: '<path d="M4 17l6-6 4 4 6-8"></path><path d="M15 7h5v5"></path>',
+        heart: '<path d="M20 8.5c0 5.5-8 9.5-8 9.5s-8-4-8-9.5A4.5 4.5 0 0112 5a4.5 4.5 0 018 3.5z"></path>',
+        users: '<path d="M16 19c0-2-1.8-3.5-4-3.5S8 17 8 19"></path><circle cx="12" cy="9" r="3"></circle><path d="M20 18c0-1.5-1.2-2.7-2.8-3M17 6.5a2.5 2.5 0 010 5"></path><path d="M4 18c0-1.5 1.2-2.7 2.8-3M7 6.5a2.5 2.5 0 000 5"></path>',
+        tip: '<path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M8 14c-1.3-1-2-2.5-2-4a6 6 0 1112 0c0 1.5-.7 3-2 4-.8.7-1 1.3-1 2H9c0-.7-.2-1.3-1-2z"></path>',
+        fork: '<path d="M7 3v8"></path><path d="M5 3v4c0 2 1 4 2 4s2-2 2-4V3"></path><path d="M17 3v18"></path><path d="M15 3h4v8h-4z"></path>',
+        message: '<path d="M5 5h14v10H8l-3 3z"></path><path d="M9 10h6"></path>',
+        gift: '<path d="M4 10h16v10H4z"></path><path d="M4 10h16M12 10v10M7 6c0-1.1.9-2 2-2 2 0 3 4 3 4H9a2 2 0 01-2-2z"></path><path d="M17 6c0-1.1-.9-2-2-2-2 0-3 4-3 4h3a2 2 0 002-2z"></path>',
+        flame: '<path d="M12 22c4 0 7-2.7 7-6.7 0-3-1.8-5.2-3.8-7.2-.6 2-1.8 3.1-3.2 4.1.2-3.2-1.2-6-4-8.2.2 3.6-3 5.8-3 10.4C5 18.8 8 22 12 22z"></path>',
+        lock: '<rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path>'
+      };
+      return `<span class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.spark}</svg></span>`;
+    }
+
+    function momentumSummary() {
+      const next = nextReward();
+      const until = Math.max(0, next.pointsCost - state.pointsBalance);
+      const progress = Math.min(100, Math.round((state.pointsBalance / next.pointsCost) * 100));
+      return `<section class="momentum-card">
+        <div>
+          <p class="eyebrow" style="color:var(--electric)">Momentum Points</p>
+          <div class="points-number">${state.pointsBalance}</div>
+          <h2 style="color:white;margin:4px 0 6px">Momentum Points</h2>
+          <p style="margin:0">Momentum Points are Leaner's way of celebrating your consistency. Check in, log wins, and support the community to unlock Leaner perks.</p>
+        </div>
+        <div>
+          <div class="progress-track"><div class="progress-fill" style="--progress:${progress}%"></div></div>
+          <p style="margin:8px 0 0">${until ? `${until} points until ${next.title}.` : `${next.title} is available.`}</p>
+        </div>
+        <button class="secondary" data-route="momentum">View Rewards</button>
+      </section>`;
+    }
+
+    function home() {
+      return `
+        <section class="screen active">
+          <div class="hero">
+            <p class="eyebrow">Welcome back, ${patient.firstName}</p>
+            <h1>My Progress. Our Wins.</h1>
+            <p class="subhead">A calm daily check on your Leaner journey, what to do next, and the wins other local patients are celebrating.</p>
+          </div>
+          <section class="progress-hero-card" aria-label="My program snapshot">
+            <div>
+              <div class="progress-topline">
+                <div>
+                  <p class="eyebrow">My Progress</p>
+                  <h2 style="margin-bottom:6px">Down ${patient.totalLost} lbs and moving forward.</h2>
+                  <p style="margin-bottom:0">Week ${patient.currentWeek} of your physician-supervised Leaner program.</p>
+                </div>
+                <div class="progress-ring" aria-label="${patient.totalLost} pounds lost">
+                  <div class="ring-value"><strong>${patient.totalLost}</strong><span>lbs lost</span></div>
+                </div>
+              </div>
+              <div class="hero-stats" style="margin-top:16px">
+                ${miniStat("Starting", `${patient.startingWeight} lbs`)}
+                ${miniStat("Current", `${patient.currentWeight} lbs`)}
+                ${miniStat("Streak", `${patient.checkInStreak} weeks`)}
+              </div>
+            </div>
+            <div class="next-step">
+              <div>
+                <div class="metric-label">Next best step</div>
+                <h3 style="margin:2px 0 4px;color:white">Complete your weekly check-in</h3>
+                <p style="margin:0">Next visit: ${patient.nextVisitDate}. Current dose: ${patient.currentDose}. Focus: ${patient.weeklyFocus}.</p>
+              </div>
+              <button class="secondary" data-route="checkin">Check In</button>
+            </div>
+          </section>
+          ${momentumSummary()}
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Our Wins</p>
+                <h2>Leaner Wins Board</h2>
+                <p>Tap a bubble to cheer someone on or share a small victory of your own.</p>
+              </div>
+              <div class="button-row"><button class="ghost" data-route="wins">Open Board</button><button class="secondary" data-route="submit">Share Win</button></div>
+            </div>
+            <div class="wins-board preview" id="previewBoard">${bubbleMarkup(visibleWins().slice(0, 7), true)}</div>
+          </section>
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">This week's support</p>
+                <h2>Your weekly support</h2>
+                <p>Simple help for the week ahead.</p>
+              </div>
+            </div>
+            <div class="quick-tools">
+              <button class="tool-tile" data-route="meals">${icon("fork")}<span><h3>Meal Ideas</h3><p>Fresh, simple ideas for this week.</p></span><span class="tool-arrow">›</span></button>
+              <button class="tool-tile" data-route="support">${icon("tip")}<span><h3>Coach Tips</h3><p>Small reminders that keep you moving.</p></span><span class="tool-arrow">›</span></button>
+              <button class="tool-tile" data-route="support">${icon("message")}<span><h3>Clinic Support</h3><p>Questions? We're here when you need us.</p></span><span class="tool-arrow">›</span></button>
+            </div>
+          </section>
+          <p class="notice">This dashboard supports your Leaner journey but does not replace medical advice. Contact Leaner for medical questions, dose changes, or concerning symptoms.</p>
+        </section>`;
+    }
+
+    function bubbleMarkup(wins, compact = false) {
+      if (!wins.length) return `<div class="empty">No wins match this category yet.</div>`;
+      return wins.map((w, i) => {
+        const palette = ["#C6DDD7", "#DFF9F6", "#C6C1E2", "#B8F694", "#9FB8C5", "#FDFBE2", "#88EDB8"];
+        const size = compact ? [128, 140, 122, 136, 126][i % 5] : [154, 174, 144, 164, 150, 182][i % 6];
+        const x = compact ? [12, 144, 270, 58, 214, 352, 104][i % 7] : [28, 210, 430, 94, 330, 560, 670, 150][i % 8];
+        const y = compact ? [24, 76, 28, 166, 174, 122, 42][i % 7] : [38, 126, 50, 252, 278, 180, 338, 386][i % 8];
+        return `<button class="bubble ${w.isHidden ? "hidden-post" : ""}" data-win="${w.id}" style="--size:${size}px;--x:${x}px;--y:${y}px;--bubble-bg:${palette[i % palette.length]};--float-speed:${6 + i % 4}s">
+          <div class="bubble-title">${escapeHtml(w.headline)}</div>
+          <div class="bubble-meta">${escapeHtml(w.category)} &middot; Week ${w.weekNumber || "?"}</div>
+          <div class="bubble-cheer">${w.cheers} cheers</div>
+        </button>`;
+      }).join("");
+    }
+
+    function wins() {
+      return `
+        <section class="screen active">
+          <div class="hero">
+            <p class="eyebrow">Leaner Wins Board</p>
+            <h1>Our Wins.</h1>
+            <p class="subhead">A visual community board for patient victories, useful ideas, and encouragement. Drag bubbles around, tap one open, and cheer each other on.</p>
+            <div class="button-row"><button class="secondary" data-route="submit">Share a Win</button></div>
+          </div>
+          <div class="filters">${categories.map(c => `<button class="chip ${state.filter === c ? "active" : ""}" data-filter="${c}">${c}</button>`).join("")}</div>
+          <div class="wins-board" id="fullBoard">${bubbleMarkup(visibleWins())}</div>
+          <p class="notice" style="margin-top:14px">No public comments in this prototype. Use report for content that shares private medical details, dose instructions, or urgent symptoms.</p>
+        </section>`;
+    }
+
+    function submitWin(prefill = {}) {
+      return `
+        <section class="screen active">
+          <div class="hero">
+            <p class="eyebrow">Share encouragement</p>
+            <h1>Share a Win</h1>
+            <p class="subhead">Post automatically to the Leaner Wins Board. Admin can remove posts afterward if needed.</p>
+          </div>
+          <section class="panel">
+            <p class="notice">Please do not share private medical details, dose instructions, or urgent symptoms. Your post may be visible to other Leaner patients.</p>
+            <form class="form" id="winForm">
+              <label>Headline <input required name="headline" maxlength="48" value="${escapeAttr(prefill.headline || "")}" placeholder="Down 5 lbs!"></label>
+              <label>Short details <textarea required name="details" maxlength="220" placeholder="What made this feel like a win?">${escapeHtml(prefill.details || "")}</textarea></label>
+              <label>Category <select name="category">${categories.filter(c => c !== "All").map(c => `<option ${prefill.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+              <div class="choice-row">
+                <label class="choice"><input type="radio" name="display" value="anonymous" checked> Post anonymously</label>
+                <label class="choice"><input type="radio" name="display" value="first"> Use first name</label>
+                <label class="choice"><input type="radio" name="display" value="private"> Keep private</label>
+              </div>
+              <label>Optional week number <input name="weekNumber" type="number" min="1" max="104" value="${prefill.weekNumber || patient.currentWeek}"></label>
+              <label>Optional photo <input name="photo" type="file" accept="image/*"></label>
+              <label class="checkline"><input required name="consent" type="checkbox"> I understand this win may be shared with the Leaner community unless I choose to keep it private.</label>
+              <div class="button-row"><button class="primary" type="submit">Post Win</button><button class="ghost" type="button" data-route="wins">Cancel</button></div>
+            </form>
+          </section>
+        </section>`;
+    }
+
+    function checkin() {
+      const suggestion = state.suggestedWin;
+      return `
+        <section class="screen active">
+          <div class="hero">
+            <p class="eyebrow">Weekly rhythm</p>
+            <h1>Weekly Check-In</h1>
+            <p class="subhead">A simple progress touchpoint for accountability and clinic follow-up.</p>
+          </div>
+          <section class="panel">
+            ${suggestion ? shareSuggestion(suggestion) : `
+            <form class="form" id="checkinForm">
+              <label>Current weight <input required name="weight" type="number" step="0.1" placeholder="207"></label>
+              <label>How are you feeling? <select name="feeling"><option>Good</option><option>Okay</option><option>Could use support</option></select></label>
+              <label>Hunger level <input name="hunger" type="range" min="1" max="5" value="2"></label>
+              <label>Energy level <input name="energy" type="range" min="1" max="5" value="4"></label>
+              <label>Side effects? <select name="sideEffects"><option>No</option><option>Yes, mild</option><option>Yes, please have clinic follow up</option></select></label>
+              <label>What went well this week? <textarea name="weeklyWin" placeholder="Hit my water goal, walked more, meal prepped..."></textarea></label>
+              <label>Any help needed from Leaner? <textarea name="helpNeeded" placeholder="Questions for my next visit..."></textarea></label>
+              <p class="notice">This check-in does not provide diagnosis or dose-change guidance. Leaner staff should be contacted for medical questions.</p>
+              <button class="primary" type="submit">Submit Check-In</button>
+            </form>`}
+          </section>
+        </section>`;
+    }
+
+    function shareSuggestion(s) {
+      return `
+        <h2>Check-in submitted</h2>
+        <p>You are down ${s.lost} lbs since starting. Want to share this win with the Leaner community?</p>
+        <div class="card" style="margin-bottom:14px"><div class="metric-label">Suggested headline</div><div class="metric-value">${escapeHtml(s.headline)}</div></div>
+        <div class="button-row">
+          <button class="secondary" id="shareAnon">Share anonymously</button>
+          <button class="ghost" id="editSuggestion">Edit before sharing</button>
+          <button class="ghost" id="skipSuggestion">Skip</button>
+        </div>`;
+    }
+
+    function progress() {
+      const weights = [214, 212, 210, 208, 207];
+      return `
+        <section class="screen active">
+          <div class="hero"><p class="eyebrow">My Progress</p><h1>Clear, steady progress.</h1><p class="subhead">Simple trends, check-in streaks, and milestones without turning the app into a calorie tracker.</p></div>
+          <section class="progress-hero-card">
+            <div>
+              <p class="eyebrow">Current momentum</p>
+              <h2 style="margin-bottom:6px">${patient.totalLost} lbs down since starting.</h2>
+              <p style="margin-bottom:0">Your next milestone is the First 10 lbs badge. Keep this week's focus simple: ${patient.weeklyFocus}.</p>
+            </div>
+            <div class="next-step">
+              <div>
+                <div class="metric-label">Program status</div>
+                <h3 style="margin:2px 0 4px;color:white">Week ${patient.currentWeek}</h3>
+                <p style="margin:0">Next visit: ${patient.nextVisitDate}</p>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="grid snapshot">
+              ${metric("Starting weight", `${patient.startingWeight} lbs`)}
+              ${metric("Current weight", `${patient.currentWeight} lbs`)}
+              ${metric("Total lost", `${patient.totalLost} lbs`)}
+              ${metric("Check-in streak", `${patient.checkInStreak} weeks`)}
+            </div>
+          </section>
+          <section class="panel">
+            <h2>Weight Trend</h2>
+            <div class="progress-wrap">${weights.map((w, i) => `<div class="bar" style="height:${42 + (patient.startingWeight - w) * 12}px"><span>W${i + 1}</span></div>`).join("")}</div>
+          </section>
+          <section class="panel">
+            <h2>Milestone Badges</h2>
+            <div class="badge-row">${["First Check-In","First 5 lbs","4-Week Streak","Protein Win","Water Win","Movement Win"].map(b => `<span class="badge">${b}</span>`).join("")}</div>
+          </section>
+          <section class="panel">
+            <h2>Recent Check-Ins</h2>
+            <div class="grid">${state.checkIns.map(c => `<div class="tile"><h3>${c.date}</h3><p>${c.weight} lbs &middot; Hunger ${c.hungerLevel}/5 &middot; Energy ${c.energyLevel}/5</p><p>${escapeHtml(c.weeklyWin)}</p></div>`).join("")}</div>
+          </section>
+        </section>`;
+    }
+
+    function earningRows() {
+      const rows = [
+        ["calendar", "Complete weekly check-in", "+25", "Once per week"],
+        ["trend", "Log a progress update", "+10", "Once per week"],
+        ["heart", "Log a private win", "+15", "Once per week"],
+        ["users", "Share a win", "+20", "Once per week"],
+        ["heart", "Celebrate another win", "+3", "Up to +15 per week"],
+        ["tip", "Save a helpful tip", "+5", "Up to +10 per week"]
+      ];
+      return rows.map(row => `<div class="momentum-row">${icon(row[0])}<div><h3>${row[1]}</h3><p style="margin:0">${row[3]}</p></div><span class="points-pill">${row[2]}</span></div>`).join("");
+    }
+
+    function rewardRow(reward) {
+      const status = rewardStatus(reward);
+      const requested = status === "Requested";
+      const redeemed = status === "Redeemed";
+      const available = status === "Available";
+      return `<article class="reward-row">
+        ${icon(reward.icon || "gift")}
+        <div>
+          <h3>${escapeHtml(reward.title)}</h3>
+          <p style="margin-bottom:8px">${escapeHtml(reward.description)}</p>
+          <div class="status-row"><span class="status-pill">${reward.tier}</span><span class="status-pill">${reward.pointsCost} points</span><span class="status-pill ${available ? "" : requested ? "warn" : redeemed ? "" : "danger"}">${status}</span></div>
+        </div>
+        <div class="reward-actions">
+          ${available ? `<button class="secondary" data-request-reward="${reward.id}">Request Reward</button>` : ""}
+          ${status === "Locked" ? `<button class="ghost" disabled>${Math.max(0, reward.pointsCost - state.pointsBalance)} points to go</button>` : ""}
+        </div>
+      </article>`;
+    }
+
+    function featuredPerkCard() {
+      const perk = state.featuredPerk;
+      if (!perk?.isActive) return "";
+      const status = rewardStatus(perk);
+      return `<section class="featured-perk">
+        <div class="momentum-row" style="border-bottom:0;padding-top:0">
+          ${icon(perk.icon || "spark")}
+          <div>
+            <p class="eyebrow">This Month's Featured Perk</p>
+            <h2>${escapeHtml(perk.title)}</h2>
+            <p>${escapeHtml(perk.description)}</p>
+            <div class="status-row"><span class="status-pill">${perk.pointsCost} points</span><span class="status-pill">${status}</span></div>
+          </div>
+        </div>
+        ${status === "Available" ? `<button class="secondary" data-request-reward="${perk.id}" style="margin-top:10px">Request Featured Perk</button>` : ""}
+      </section>`;
+    }
+
+    function momentum() {
+      return `
+        <section class="screen active">
+          <div class="hero">
+            <p class="eyebrow">Momentum Points</p>
+            <h1>Build momentum, one steady step at a time.</h1>
+            <p class="subhead">Leaner recognizes consistency, check-ins, private wins, and supportive community actions. Points are not based on pounds lost or speed of weight loss.</p>
+          </div>
+          ${momentumSummary()}
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">This week</p><h2>Build momentum this week</h2><p>Healthy engagement earns points, with simple weekly caps to keep it fair.</p></div></div>
+            <div class="earn-list">${earningRows()}</div>
+          </section>
+          <section class="panel">
+            ${featuredPerkCard()}
+          </section>
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">Rewards</p><h2>Leaner perks</h2><p>Request a reward when it is available. Staff manually applies it outside the app for now.</p></div></div>
+            <div class="reward-list">${state.rewards.filter(r => r.isActive).map(rewardRow).join("")}</div>
+          </section>
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">Recent activity</p><h2>Momentum activity</h2></div></div>
+            <div class="activity-list">${state.pointEvents.slice(0, 8).map(event => `<div class="momentum-row">${icon(event.points < 0 ? "gift" : "spark")}<div><h3>${escapeHtml(event.description)}</h3><p style="margin:0">${event.createdAt}</p></div><span class="points-pill">${event.points > 0 ? "+" : ""}${event.points}</span></div>`).join("")}</div>
+          </section>
+        </section>`;
+    }
+
+    function mealIdeas() {
+      return `
+        <section class="screen active">
+          <div class="hero"><p class="eyebrow">Meal Ideas</p><h1>Simple support, not tracking.</h1><p class="subhead">Curated Leaner-friendly ideas for small appetite days, busy nights, and practical protein wins.</p></div>
+          <section class="panel">
+            <div class="grid meal-grid">${state.meals.map((m, i) => `<div class="card"><div class="meal-art">${m[1]}</div><h3>${escapeHtml(m[0])}</h3><p>${escapeHtml(m[2])}</p><div class="metric-label">Protein estimate</div><div class="metric-value">${m[3]}</div><button class="ghost" data-save-tip="meal-${i}" style="margin-top:12px">Save idea +5</button></div>`).join("")}</div>
+          </section>
+        </section>`;
+    }
+
+    function support() {
+      return `
+        <section class="screen active">
+          <div class="hero"><p class="eyebrow">Support</p><h1>Local help is the point.</h1><p class="subhead">The dashboard keeps patients connected to Leaner's brick-and-mortar care team and weekly support.</p></div>
+          <section class="panel">
+            <div class="button-row"><button class="primary">Contact Leaner</button><button class="ghost">Appointment: ${patient.nextVisitDate}</button></div>
+          </section>
+          <section class="panel">
+            <h2>FAQ</h2>
+            <div class="grid">
+              <div class="tile"><h3>When should I contact the clinic?</h3><p>For medical questions, dose changes, concerning symptoms, or anything that feels urgent.</p></div>
+              <div class="tile"><h3>What about side effects?</h3><p>Track how you feel and contact Leaner if symptoms concern you or do not improve.</p><button class="ghost" data-save-tip="side-effects">Save tip +5</button></div>
+              <div class="tile"><h3>Can this dashboard change my plan?</h3><p>No. It supports accountability and education but does not replace clinic guidance.</p></div>
+            </div>
+          </section>
+          <p class="notice">This dashboard supports your Leaner journey but does not replace medical advice. Contact Leaner for medical questions, dose changes, or concerning symptoms.</p>
+        </section>`;
+    }
+
+    function admin() {
+      const hidden = state.wins.filter(w => w.isHidden).length;
+      const flagged = state.wins.filter(w => w.isFlagged).length;
+      return `
+        <section class="screen active">
+          <div class="hero"><p class="eyebrow">Prototype admin mock</p><h1>Admin Dashboard</h1><p class="subhead">No real authentication in this MVP. Use this area to moderate wins and manage prototype content.</p></div>
+          <div class="admin-shell">
+            <div class="admin-menu">${["dashboard","wins","rewards","activity","meals","tips","checkins"].map(t => `<button class="${state.adminTab === t ? "active" : ""}" data-admin-tab="${t}">${labelTab(t)}</button>`).join("")}</div>
+            <section class="panel">${adminTab(hidden, flagged)}</section>
+          </div>
+        </section>`;
+    }
+
+    function labelTab(t) {
+      return ({ dashboard: "Dashboard", wins: "Wins Management", rewards: "Reward Requests", activity: "Point Activity", meals: "Meal Ideas", tips: "Coach Tips", checkins: "Patient Check-Ins" })[t];
+    }
+
+    function adminTab(hidden, flagged) {
+      if (state.adminTab === "dashboard") {
+        const cheers = state.wins.reduce((sum, w) => sum + w.cheers, 0);
+        const requested = state.redemptions.filter(item => item.status === "Requested").length;
+        return `<h2>Overview</h2><div class="grid admin-grid">${metric("All wins", state.wins.length)}${metric("Total cheers", cheers)}${metric("Points balance", state.pointsBalance)}${metric("Reward requests", requested)}${metric("Flagged", flagged)}${metric("Hidden", hidden)}${metric("Meal ideas", state.meals.length)}${metric("Coach tips", state.tips.length)}</div>`;
+      }
+      if (state.adminTab === "wins") {
+        return `<h2>Wins Management</h2><div class="admin-list">${state.wins.map(w => `<article class="admin-record">
+          <div>
+            <h3>${escapeHtml(w.headline)}</h3>
+            <div class="record-meta">${escapeHtml(w.category)} &middot; ${escapeHtml(w.displayName)} &middot; Week ${w.weekNumber || "?"}</div>
+          </div>
+          <div class="status-row">
+            <span class="status-pill ${w.isHidden ? "danger" : ""}">${w.isHidden ? "Hidden" : "Visible"}</span>
+            ${w.isFeatured ? `<span class="status-pill">Featured</span>` : ""}
+            ${w.isFlagged ? `<span class="status-pill warn">Flagged</span>` : ""}
+            <span class="status-pill">${w.cheers} cheers</span>
+          </div>
+          <div class="button-row"><button class="ghost" data-toggle-feature="${w.id}">${w.isFeatured ? "Unfeature" : "Feature"}</button><button class="danger" data-toggle-hide="${w.id}">${w.isHidden ? "Restore" : "Hide"}</button></div>
+        </article>`).join("")}</div>`;
+      }
+      if (state.adminTab === "rewards") {
+        return `<h2>Reward Requests</h2><div class="admin-list">${state.redemptions.length ? state.redemptions.map(item => `<article class="admin-record">
+          <div>
+            <h3>${escapeHtml(item.rewardTitle)}</h3>
+            <div class="record-meta">${item.pointsCost} points &middot; Requested ${item.requestedAt}</div>
+          </div>
+          <div class="status-row"><span class="status-pill ${item.status === "Requested" ? "warn" : ""}">${item.status}</span></div>
+          ${item.status === "Requested" ? `<button class="secondary" data-redeem="${item.id}">Mark Redeemed</button>` : ""}
+        </article>`).join("") : `<div class="empty">No reward requests yet.</div>`}</div>
+        <div class="featured-perk" style="margin-top:16px"><h3>Featured Momentum Perk</h3><p>${escapeHtml(state.featuredPerk.title)} &middot; ${state.featuredPerk.pointsCost} points</p><p>${escapeHtml(state.featuredPerk.description)}</p><span class="status-pill">${state.featuredPerk.isActive ? "Active" : "Inactive"}</span></div>`;
+      }
+      if (state.adminTab === "activity") {
+        return `<h2>Point Activity</h2><div class="admin-list">${state.pointEvents.map(event => `<article class="admin-record">
+          <div>
+            <h3>${escapeHtml(event.description)}</h3>
+            <div class="record-meta">${event.type} &middot; ${event.createdAt}</div>
+          </div>
+          <span class="points-pill">${event.points > 0 ? "+" : ""}${event.points}</span>
+        </article>`).join("")}</div>`;
+      }
+      if (state.adminTab === "meals") {
+        return `<h2>Meal Ideas Management</h2><div class="grid">${state.meals.map((m, i) => `<div class="tile"><h3>${escapeHtml(m[0])}</h3><p>${escapeHtml(m[1])} &middot; ${m[3]}</p><p>${escapeHtml(m[2])}</p><button class="ghost" data-edit-meal="${i}">Edit placeholder</button></div>`).join("")}</div><form class="form" id="mealForm" style="margin-top:14px"><label>Add meal idea <input name="title" placeholder="New meal title"></label><button class="secondary">Add Meal Idea</button></form>`;
+      }
+      if (state.adminTab === "tips") {
+        return `<h2>Coach Tips Management</h2><div class="grid">${state.tips.map(t => `<div class="tile"><h3>${escapeHtml(t.title)}</h3><p>${escapeHtml(t.body)}</p><p>Week ${t.weekNumber} &middot; ${escapeHtml(t.category)}</p></div>`).join("")}</div><form class="form" id="tipForm" style="margin-top:14px"><label>Add coach tip <input name="title" placeholder="Tip title"></label><label>Body <textarea name="body"></textarea></label><button class="secondary">Add Coach Tip</button></form>`;
+      }
+      return `<h2>Patient Check-Ins</h2><div class="admin-list">${state.checkIns.map(c => `<article class="admin-record">
+        <div>
+          <h3>${c.date}</h3>
+          <div class="record-meta">${c.weight} lbs &middot; Hunger ${c.hungerLevel}/5 &middot; Energy ${c.energyLevel}/5</div>
+        </div>
+        <p>${escapeHtml(c.weeklyWin || "No weekly win entered.")}</p>
+        <span class="status-pill ${c.needsClinicFollowup ? "warn" : ""}">${c.needsClinicFollowup ? "Clinic follow-up requested" : "No follow-up requested"}</span>
+      </article>`).join("")}</div>`;
+    }
+    function render() {
+      const screens = document.getElementById("screens");
+      const map = { home, wins, momentum, submit: () => submitWin(), checkin, progress, meals: mealIdeas, support, admin };
+      screens.innerHTML = (map[state.route] || home)();
+      document.querySelectorAll("[data-route]").forEach(btn => btn.addEventListener("click", () => routeTo(btn.dataset.route)));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.route === state.route));
+      document.querySelector(".bottom-nav").style.display = state.route === "admin" ? "none" : "grid";
+      bind();
+    }
+
+    function bind() {
+      document.querySelectorAll("[data-filter]").forEach(btn => btn.addEventListener("click", () => { state.filter = btn.dataset.filter; render(); }));
+      document.querySelectorAll("[data-win]").forEach(btn => {
+        btn.addEventListener("click", e => { if (!btn.dataset.suppressClick) openWin(btn.dataset.win); });
+      });
+      makeDraggable(document.querySelectorAll(".bubble"));
+
+      const winForm = document.getElementById("winForm");
+      if (winForm) winForm.addEventListener("submit", submitWinForm);
+      const checkinForm = document.getElementById("checkinForm");
+      if (checkinForm) checkinForm.addEventListener("submit", submitCheckinForm);
+      const shareAnon = document.getElementById("shareAnon");
+      if (shareAnon) shareAnon.addEventListener("click", shareSuggestedAnon);
+      const editSuggestion = document.getElementById("editSuggestion");
+      if (editSuggestion) editSuggestion.addEventListener("click", () => { const p = state.suggestedWin; state.suggestedWin = null; routeTo("submit"); setTimeout(() => renderPrefill(p), 0); });
+      const skipSuggestion = document.getElementById("skipSuggestion");
+      if (skipSuggestion) skipSuggestion.addEventListener("click", () => { state.suggestedWin = null; routeTo("home"); });
+      document.querySelectorAll("[data-admin-tab]").forEach(btn => btn.addEventListener("click", () => { state.adminTab = btn.dataset.adminTab; render(); }));
+      document.querySelectorAll("[data-toggle-hide]").forEach(btn => btn.addEventListener("click", () => { const w = findWin(btn.dataset.toggleHide); w.isHidden = !w.isHidden; save(); render(); }));
+      document.querySelectorAll("[data-toggle-feature]").forEach(btn => btn.addEventListener("click", () => { const w = findWin(btn.dataset.toggleFeature); w.isFeatured = !w.isFeatured; save(); render(); }));
+      document.querySelectorAll("[data-request-reward]").forEach(btn => btn.addEventListener("click", () => {
+        const reward = state.rewards.find(item => item.id === btn.dataset.requestReward) || (state.featuredPerk.id === btn.dataset.requestReward ? state.featuredPerk : null);
+        if (reward) requestReward(reward);
+        render();
+      }));
+      document.querySelectorAll("[data-redeem]").forEach(btn => btn.addEventListener("click", () => {
+        const redemption = state.redemptions.find(item => item.id === btn.dataset.redeem);
+        if (redemption) {
+          redemption.status = "Redeemed";
+          redemption.redeemedAt = new Date().toISOString().slice(0, 10);
+          save();
+        }
+        render();
+      }));
+      document.querySelectorAll("[data-save-tip]").forEach(btn => btn.addEventListener("click", () => {
+        awardPoints("save_tip", 5, "Saved a helpful tip", { weeklyCap: 10 });
+        render();
+      }));
+      const mealForm = document.getElementById("mealForm");
+      if (mealForm) mealForm.addEventListener("submit", e => { e.preventDefault(); const title = new FormData(mealForm).get("title") || "New meal idea"; state.meals.push([title, "Grocery Finds", "Admin-added placeholder meal idea.", "25g"]); save(); render(); });
+      const tipForm = document.getElementById("tipForm");
+      if (tipForm) tipForm.addEventListener("submit", e => { e.preventDefault(); const fd = new FormData(tipForm); state.tips.push({ id: crypto.randomUUID(), title: fd.get("title") || "New tip", body: fd.get("body") || "Prototype coach tip.", category: "Support", weekNumber: patient.currentWeek }); save(); render(); });
+    }
+
+    function renderPrefill(p) {
+      document.getElementById("screens").innerHTML = submitWin({ headline: p.headline, details: p.details, category: "Pounds Lost", weekNumber: patient.currentWeek });
+      bind();
+    }
+
+    function submitWinForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const firstName = fd.get("display") === "first";
+      const privateWin = fd.get("display") === "private";
+      if (privateWin) {
+        awardPoints("private_win", 15, "Private win logged", { onceWeekly: true });
+      } else {
+        state.wins.unshift({
+          id: crypto.randomUUID(),
+          headline: fd.get("headline"),
+          details: fd.get("details"),
+          category: fd.get("category"),
+          displayName: firstName ? patient.firstName : "Anonymous",
+          isAnonymous: !firstName,
+          weekNumber: Number(fd.get("weekNumber")) || patient.currentWeek,
+          imageUrl: fd.get("photo")?.name ? "photo-placeholder" : "",
+          cheers: 0,
+          isFeatured: false,
+          isHidden: false,
+          isFlagged: false,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        awardPoints("shared_win", 20, "Shared a win to the Leaner Wins Board", { onceWeekly: true });
+      }
+      state.suggestedWin = null;
+      save();
+      routeTo(privateWin ? "momentum" : "wins");
+    }
+
+    function submitCheckinForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const weight = Number(fd.get("weight"));
+      const lost = Math.max(0, Math.round((patient.startingWeight - weight) * 10) / 10);
+      state.checkIns.unshift({
+        id: crypto.randomUUID(),
+        patientId: patient.id,
+        date: new Date().toISOString().slice(0, 10),
+        weight,
+        hungerLevel: fd.get("hunger"),
+        energyLevel: fd.get("energy"),
+        sideEffects: fd.get("sideEffects"),
+        weeklyWin: fd.get("weeklyWin"),
+        needsClinicFollowup: String(fd.get("sideEffects")).includes("follow")
+      });
+      state.suggestedWin = lost > 0 ? { lost, headline: `Down ${lost} lbs!`, details: fd.get("weeklyWin") || "Feeling encouraged by steady progress this week." } : null;
+      awardPoints("weekly_check_in", 25, "Weekly check-in completed", { onceWeekly: true });
+      awardPoints("progress_update", 10, "Progress update logged", { onceWeekly: true });
+      if (patient.checkInStreak >= 4 && !state.pointEvents.some(event => event.type === "streak_bonus_4_week")) {
+        awardPoints("streak_bonus_4_week", 50, "4-week consistency bonus");
+      }
+      if (patient.checkInStreak >= 8 && !state.pointEvents.some(event => event.type === "streak_bonus_8_week")) {
+        awardPoints("streak_bonus_8_week", 100, "8-week consistency bonus");
+      }
+      save();
+      render();
+    }
+
+    function shareSuggestedAnon() {
+      const s = state.suggestedWin;
+      state.wins.unshift({ id: crypto.randomUUID(), headline: s.headline, details: s.details, category: "Pounds Lost", displayName: "Anonymous", isAnonymous: true, weekNumber: patient.currentWeek, imageUrl: "", cheers: 0, isFeatured: false, isHidden: false, isFlagged: false, createdAt: new Date().toISOString().slice(0, 10) });
+      awardPoints("shared_win", 20, "Shared a win to the Leaner Wins Board", { onceWeekly: true });
+      state.suggestedWin = null;
+      save();
+      routeTo("wins");
+    }
+
+    function openWin(id) {
+      const w = findWin(id);
+      if (!w) return;
+      const modal = document.getElementById("winModal");
+      modal.innerHTML = `<div class="modal-card">
+        <div class="modal-image">${w.imageUrl ? "Photo placeholder" : "Leaner win"}</div>
+        <h2>${escapeHtml(w.headline)}</h2>
+        <p>${escapeHtml(w.details)}</p>
+        <div class="grid snapshot">
+          ${metric("Category", escapeHtml(w.category))}
+          ${metric("Posted as", escapeHtml(w.displayName))}
+          ${metric("Week", w.weekNumber || "?")}
+          ${metric("Cheers", w.cheers)}
+        </div>
+        <p style="margin-top:12px">${w.cheers} people cheered this win.</p>
+        <div class="button-row">
+          <button class="secondary" id="cheerBtn">Cheer this win</button>
+          <button class="ghost" id="reportBtn">Report</button>
+          <button class="ghost" id="closeModal">Close</button>
+        </div>
+      </div>`;
+      modal.classList.add("open");
+      document.getElementById("cheerBtn").addEventListener("click", () => { w.cheers += 1; awardPoints("celebrate_win", 3, "Celebrated a community win", { weeklyCap: 15 }); save(); modal.classList.remove("open"); render(); });
+      document.getElementById("reportBtn").addEventListener("click", () => { w.isFlagged = true; save(); modal.classList.remove("open"); render(); });
+      document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); }, { once: true });
+    }
+
+    function makeDraggable(nodes) {
+      nodes.forEach(node => {
+        let dragging = false, startX = 0, startY = 0, left = 0, top = 0, moved = false;
+        node.addEventListener("pointerdown", e => {
+          dragging = true; moved = false;
+          node.setPointerCapture(e.pointerId);
+          node.classList.add("dragging");
+          startX = e.clientX; startY = e.clientY;
+          left = parseFloat(node.style.getPropertyValue("--x")) || node.offsetLeft;
+          top = parseFloat(node.style.getPropertyValue("--y")) || node.offsetTop;
+        });
+        node.addEventListener("pointermove", e => {
+          if (!dragging) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+          const parent = node.parentElement.getBoundingClientRect();
+          const maxX = parent.width - node.offsetWidth - 4;
+          const maxY = parent.height - node.offsetHeight - 4;
+          node.style.setProperty("--x", `${Math.max(4, Math.min(maxX, left + dx))}px`);
+          node.style.setProperty("--y", `${Math.max(4, Math.min(maxY, top + dy))}px`);
+        });
+        node.addEventListener("pointerup", () => {
+          dragging = false;
+          node.classList.remove("dragging");
+          if (moved) {
+            node.dataset.suppressClick = "1";
+            setTimeout(() => delete node.dataset.suppressClick, 160);
+          }
+        });
+      });
+    }
+
+    function findWin(id) { return state.wins.find(w => w.id === id); }
+    function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function escapeAttr(v) { return escapeHtml(v).replace(/`/g, "&#96;"); }
+
+    render();
+  </script>
+</body>
+</html>
+
